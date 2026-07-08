@@ -79,7 +79,7 @@ function Workers() {
           <DialogContent>
             <DialogHeader><DialogTitle>Add Worker</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div><Label>Name*</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>Name*</Label><div className="flex items-center gap-2"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /><MicButton onText={(t) => setForm((f) => ({ ...f, name: t }))} /></div></div>
               <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
               <div>
                 <Label>Work type</Label>
