@@ -145,12 +145,11 @@ function Attendance() {
               <Button variant={status === "A" ? "default" : "outline"} onClick={() => setStatus("A")}>A Absent</Button>
               <Button variant={status === "H" ? "default" : "outline"} onClick={() => setStatus("H")}>½ Half</Button>
             </div>
-            {status !== "A" && (
-              <div>
-                <Label>Money taken today (₹)</Label>
-                <Input type="number" value={advance} onChange={(e) => setAdvance(e.target.value)} placeholder="0" />
-              </div>
-            )}
+            <div>
+              <Label>Money taken today (₹)</Label>
+              <Input type="number" value={advance} onChange={(e) => setAdvance(e.target.value)} placeholder="0" />
+            </div>
+
           </div>
           <DialogFooter className="flex-row justify-between gap-2 sm:justify-between">
             {modal?.current ? <Button variant="ghost" onClick={clearCell}>Clear</Button> : <span />}
