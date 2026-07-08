@@ -9,38 +9,265 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PendingRouteImport } from './routes/pending'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppReportsRouteImport } from './routes/_app.reports'
+import { Route as AppQuotationsRouteImport } from './routes/_app.quotations'
+import { Route as AppProgressRouteImport } from './routes/_app.progress'
+import { Route as AppPaymentsRouteImport } from './routes/_app.payments'
+import { Route as AppMeasurementsRouteImport } from './routes/_app.measurements'
+import { Route as AppExpensesRouteImport } from './routes/_app.expenses'
+import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppAttendanceRouteImport } from './routes/_app.attendance'
+import { Route as AppAdminRouteImport } from './routes/_app.admin'
+import { Route as AppWorkersIndexRouteImport } from './routes/_app.workers.index'
+import { Route as AppSitesIndexRouteImport } from './routes/_app.sites.index'
+import { Route as AppSitesIdRouteImport } from './routes/_app.sites.$id'
+import { Route as AppSitesIdPhotosRouteImport } from './routes/_app.sites.$id.photos'
+import { Route as AppSitesIdOwnerRouteImport } from './routes/_app.sites.$id.owner'
 
+const PendingRoute = PendingRouteImport.update({
+  id: '/pending',
+  path: '/pending',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotationsRoute = AppQuotationsRouteImport.update({
+  id: '/quotations',
+  path: '/quotations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgressRoute = AppProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsRoute = AppPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMeasurementsRoute = AppMeasurementsRouteImport.update({
+  id: '/measurements',
+  path: '/measurements',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppExpensesRoute = AppExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAttendanceRoute = AppAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkersIndexRoute = AppWorkersIndexRouteImport.update({
+  id: '/workers/',
+  path: '/workers/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSitesIndexRoute = AppSitesIndexRouteImport.update({
+  id: '/sites/',
+  path: '/sites/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSitesIdRoute = AppSitesIdRouteImport.update({
+  id: '/sites/$id',
+  path: '/sites/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSitesIdPhotosRoute = AppSitesIdPhotosRouteImport.update({
+  id: '/photos',
+  path: '/photos',
+  getParentRoute: () => AppSitesIdRoute,
+} as any)
+const AppSitesIdOwnerRoute = AppSitesIdOwnerRouteImport.update({
+  id: '/owner',
+  path: '/owner',
+  getParentRoute: () => AppSitesIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/pending': typeof PendingRoute
+  '/admin': typeof AppAdminRoute
+  '/attendance': typeof AppAttendanceRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/expenses': typeof AppExpensesRoute
+  '/measurements': typeof AppMeasurementsRoute
+  '/payments': typeof AppPaymentsRoute
+  '/progress': typeof AppProgressRoute
+  '/quotations': typeof AppQuotationsRoute
+  '/reports': typeof AppReportsRoute
+  '/sites/$id': typeof AppSitesIdRouteWithChildren
+  '/sites/': typeof AppSitesIndexRoute
+  '/workers/': typeof AppWorkersIndexRoute
+  '/sites/$id/owner': typeof AppSitesIdOwnerRoute
+  '/sites/$id/photos': typeof AppSitesIdPhotosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/pending': typeof PendingRoute
+  '/admin': typeof AppAdminRoute
+  '/attendance': typeof AppAttendanceRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/expenses': typeof AppExpensesRoute
+  '/measurements': typeof AppMeasurementsRoute
+  '/payments': typeof AppPaymentsRoute
+  '/progress': typeof AppProgressRoute
+  '/quotations': typeof AppQuotationsRoute
+  '/reports': typeof AppReportsRoute
+  '/sites/$id': typeof AppSitesIdRouteWithChildren
+  '/sites': typeof AppSitesIndexRoute
+  '/workers': typeof AppWorkersIndexRoute
+  '/sites/$id/owner': typeof AppSitesIdOwnerRoute
+  '/sites/$id/photos': typeof AppSitesIdPhotosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/pending': typeof PendingRoute
+  '/_app/admin': typeof AppAdminRoute
+  '/_app/attendance': typeof AppAttendanceRoute
+  '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/expenses': typeof AppExpensesRoute
+  '/_app/measurements': typeof AppMeasurementsRoute
+  '/_app/payments': typeof AppPaymentsRoute
+  '/_app/progress': typeof AppProgressRoute
+  '/_app/quotations': typeof AppQuotationsRoute
+  '/_app/reports': typeof AppReportsRoute
+  '/_app/sites/$id': typeof AppSitesIdRouteWithChildren
+  '/_app/sites/': typeof AppSitesIndexRoute
+  '/_app/workers/': typeof AppWorkersIndexRoute
+  '/_app/sites/$id/owner': typeof AppSitesIdOwnerRoute
+  '/_app/sites/$id/photos': typeof AppSitesIdPhotosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/pending'
+    | '/admin'
+    | '/attendance'
+    | '/dashboard'
+    | '/expenses'
+    | '/measurements'
+    | '/payments'
+    | '/progress'
+    | '/quotations'
+    | '/reports'
+    | '/sites/$id'
+    | '/sites/'
+    | '/workers/'
+    | '/sites/$id/owner'
+    | '/sites/$id/photos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/pending'
+    | '/admin'
+    | '/attendance'
+    | '/dashboard'
+    | '/expenses'
+    | '/measurements'
+    | '/payments'
+    | '/progress'
+    | '/quotations'
+    | '/reports'
+    | '/sites/$id'
+    | '/sites'
+    | '/workers'
+    | '/sites/$id/owner'
+    | '/sites/$id/photos'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/auth'
+    | '/pending'
+    | '/_app/admin'
+    | '/_app/attendance'
+    | '/_app/dashboard'
+    | '/_app/expenses'
+    | '/_app/measurements'
+    | '/_app/payments'
+    | '/_app/progress'
+    | '/_app/quotations'
+    | '/_app/reports'
+    | '/_app/sites/$id'
+    | '/_app/sites/'
+    | '/_app/workers/'
+    | '/_app/sites/$id/owner'
+    | '/_app/sites/$id/photos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  PendingRoute: typeof PendingRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/pending': {
+      id: '/pending'
+      path: '/pending'
+      fullPath: '/pending'
+      preLoaderRoute: typeof PendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +275,159 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/reports': {
+      id: '/_app/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quotations': {
+      id: '/_app/quotations'
+      path: '/quotations'
+      fullPath: '/quotations'
+      preLoaderRoute: typeof AppQuotationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/progress': {
+      id: '/_app/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AppProgressRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/payments': {
+      id: '/_app/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof AppPaymentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/measurements': {
+      id: '/_app/measurements'
+      path: '/measurements'
+      fullPath: '/measurements'
+      preLoaderRoute: typeof AppMeasurementsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/expenses': {
+      id: '/_app/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof AppExpensesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/attendance': {
+      id: '/_app/attendance'
+      path: '/attendance'
+      fullPath: '/attendance'
+      preLoaderRoute: typeof AppAttendanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workers/': {
+      id: '/_app/workers/'
+      path: '/workers'
+      fullPath: '/workers/'
+      preLoaderRoute: typeof AppWorkersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sites/': {
+      id: '/_app/sites/'
+      path: '/sites'
+      fullPath: '/sites/'
+      preLoaderRoute: typeof AppSitesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sites/$id': {
+      id: '/_app/sites/$id'
+      path: '/sites/$id'
+      fullPath: '/sites/$id'
+      preLoaderRoute: typeof AppSitesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sites/$id/photos': {
+      id: '/_app/sites/$id/photos'
+      path: '/photos'
+      fullPath: '/sites/$id/photos'
+      preLoaderRoute: typeof AppSitesIdPhotosRouteImport
+      parentRoute: typeof AppSitesIdRoute
+    }
+    '/_app/sites/$id/owner': {
+      id: '/_app/sites/$id/owner'
+      path: '/owner'
+      fullPath: '/sites/$id/owner'
+      preLoaderRoute: typeof AppSitesIdOwnerRouteImport
+      parentRoute: typeof AppSitesIdRoute
+    }
   }
 }
 
+interface AppSitesIdRouteChildren {
+  AppSitesIdOwnerRoute: typeof AppSitesIdOwnerRoute
+  AppSitesIdPhotosRoute: typeof AppSitesIdPhotosRoute
+}
+
+const AppSitesIdRouteChildren: AppSitesIdRouteChildren = {
+  AppSitesIdOwnerRoute: AppSitesIdOwnerRoute,
+  AppSitesIdPhotosRoute: AppSitesIdPhotosRoute,
+}
+
+const AppSitesIdRouteWithChildren = AppSitesIdRoute._addFileChildren(
+  AppSitesIdRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
+  AppAttendanceRoute: typeof AppAttendanceRoute
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppExpensesRoute: typeof AppExpensesRoute
+  AppMeasurementsRoute: typeof AppMeasurementsRoute
+  AppPaymentsRoute: typeof AppPaymentsRoute
+  AppProgressRoute: typeof AppProgressRoute
+  AppQuotationsRoute: typeof AppQuotationsRoute
+  AppReportsRoute: typeof AppReportsRoute
+  AppSitesIdRoute: typeof AppSitesIdRouteWithChildren
+  AppSitesIndexRoute: typeof AppSitesIndexRoute
+  AppWorkersIndexRoute: typeof AppWorkersIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
+  AppAttendanceRoute: AppAttendanceRoute,
+  AppDashboardRoute: AppDashboardRoute,
+  AppExpensesRoute: AppExpensesRoute,
+  AppMeasurementsRoute: AppMeasurementsRoute,
+  AppPaymentsRoute: AppPaymentsRoute,
+  AppProgressRoute: AppProgressRoute,
+  AppQuotationsRoute: AppQuotationsRoute,
+  AppReportsRoute: AppReportsRoute,
+  AppSitesIdRoute: AppSitesIdRouteWithChildren,
+  AppSitesIndexRoute: AppSitesIndexRoute,
+  AppWorkersIndexRoute: AppWorkersIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  AuthRoute: AuthRoute,
+  PendingRoute: PendingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
