@@ -14,6 +14,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { SpeakButton, MicButton } from "@/lib/voice";
 
+export const Route = createFileRoute("/_app/workers/")({
+  component: Workers,
+  validateSearch: (s: Record<string, unknown>) => ({ site: (s.site as string) || "" }),
+});
+
+
 
 const WORK_TYPES = ["Mason", "Helper", "Painter", "Electrician", "Plumber", "Carpenter", "Tiles", "Steel", "Other"];
 
