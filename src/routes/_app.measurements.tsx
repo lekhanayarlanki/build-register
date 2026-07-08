@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Ruler, Trash2, IndianRupee } from "lucide-react";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
+import { MicButton } from "@/lib/voice";
+
 
 export const Route = createFileRoute("/_app/measurements")({
   component: Measurements,
