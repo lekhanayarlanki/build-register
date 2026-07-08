@@ -30,7 +30,7 @@ function Admin() {
 
   if (!isAdmin) return <Navigate to="/dashboard" />;
 
-  const setStatus = async (id: string, status: string) => {
+  const setStatus = async (id: string, status: "approved" | "pending" | "blocked" | "rejected") => {
     const { error } = await supabase.from("profiles").update({ status }).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("Updated");
