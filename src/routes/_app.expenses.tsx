@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Receipt, Trash2, IndianRupee } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { MicButton } from "@/lib/voice";
+
 
 export const Route = createFileRoute("/_app/expenses")({
   component: Expenses,
