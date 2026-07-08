@@ -9,21 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Users, Volume2, IndianRupee, Trash2 } from "lucide-react";
+import { Plus, Users, IndianRupee, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SpeakButton, MicButton } from "@/lib/voice";
 
-export const Route = createFileRoute("/_app/workers/")({
-  component: Workers,
-  validateSearch: (s: Record<string, unknown>) => ({ site: (s.site as string) || "" }),
-});
-
-function speak(text: string) {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
-}
 
 const WORK_TYPES = ["Mason", "Helper", "Painter", "Electrician", "Plumber", "Carpenter", "Tiles", "Steel", "Other"];
 
