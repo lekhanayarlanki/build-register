@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Ruler, Trash2, IndianRupee } from "lucide-react";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
+import { MicButton } from "@/lib/voice";
+
 
 export const Route = createFileRoute("/_app/measurements")({
   component: Measurements,
@@ -102,8 +104,9 @@ function Measurements() {
                 </Select>
               </div>
             </div>
-            <div><Label>Work name*</Label><Input value={form.work_name} onChange={(e) => setForm({...form, work_name: e.target.value})} placeholder="e.g. Tiles, Acid cleaning" /></div>
-            <div><Label>Location</Label><Input value={form.location} onChange={(e) => setForm({...form, location: e.target.value})} placeholder="e.g. First floor bedroom" /></div>
+            <div><Label>Work name*</Label><div className="flex items-center gap-2"><Input value={form.work_name} onChange={(e) => setForm({...form, work_name: e.target.value})} placeholder="e.g. Tiles, Acid cleaning" /><MicButton onText={(t) => setForm((f) => ({ ...f, work_name: t }))} /></div></div>
+            <div><Label>Location</Label><div className="flex items-center gap-2"><Input value={form.location} onChange={(e) => setForm({...form, location: e.target.value})} placeholder="e.g. First floor bedroom" /><MicButton onText={(t) => setForm((f) => ({ ...f, location: t }))} /></div></div>
+
             <div className="grid grid-cols-3 gap-2">
               <div><Label>Length</Label><Input type="number" value={form.length} onChange={(e) => setForm({...form, length: e.target.value})} /></div>
               <div><Label>Width</Label><Input type="number" value={form.width} onChange={(e) => setForm({...form, width: e.target.value})} /></div>

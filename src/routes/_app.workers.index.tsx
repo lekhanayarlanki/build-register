@@ -9,21 +9,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Users, Volume2, IndianRupee, Trash2 } from "lucide-react";
+import { Plus, Users, IndianRupee, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SpeakButton, MicButton } from "@/lib/voice";
 
 export const Route = createFileRoute("/_app/workers/")({
   component: Workers,
   validateSearch: (s: Record<string, unknown>) => ({ site: (s.site as string) || "" }),
 });
 
-function speak(text: string) {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
-}
+
 
 const WORK_TYPES = ["Mason", "Helper", "Painter", "Electrician", "Plumber", "Carpenter", "Tiles", "Steel", "Other"];
 
@@ -83,7 +79,7 @@ function Workers() {
           <DialogContent>
             <DialogHeader><DialogTitle>Add Worker</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div><Label>Name*</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>Name*</Label><div className="flex items-center gap-2"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /><MicButton onText={(t) => setForm((f) => ({ ...f, name: t }))} /></div></div>
               <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
               <div>
                 <Label>Work type</Label>
@@ -117,9 +113,8 @@ function Workers() {
           <div className="grid gap-2">
             {workers.map((w: any) => (
               <Card key={w.id} className="flex items-center gap-3 p-3">
-                <button onClick={() => speak(w.name)} className="grid h-11 w-11 place-items-center rounded-full bg-primary/10 text-primary" aria-label="Say name">
-                  <Volume2 className="h-5 w-5" />
-                </button>
+                <SpeakButton text={w.name} className="h-11 w-11" />
+
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold truncate">{w.name}</div>
                   <div className="text-xs text-muted-foreground truncate">{w.work_type}{w.sites?.name ? ` · ${w.sites.name}` : ""}{w.phone ? ` · ${w.phone}` : ""}</div>
