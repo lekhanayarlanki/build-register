@@ -22,6 +22,7 @@ import { Route as AppExpensesRouteImport } from './routes/_app.expenses'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppAttendanceRouteImport } from './routes/_app.attendance'
 import { Route as AppAdminRouteImport } from './routes/_app.admin'
+import { Route as AppWorkersIndexRouteImport } from './routes/_app.workers.index'
 import { Route as AppSitesIndexRouteImport } from './routes/_app.sites.index'
 import { Route as AppSitesIdRouteImport } from './routes/_app.sites.$id'
 import { Route as AppSitesIdPhotosRouteImport } from './routes/_app.sites.$id.photos'
@@ -91,6 +92,11 @@ const AppAdminRoute = AppAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWorkersIndexRoute = AppWorkersIndexRouteImport.update({
+  id: '/workers/',
+  path: '/workers/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSitesIndexRoute = AppSitesIndexRouteImport.update({
   id: '/sites/',
   path: '/sites/',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/sites/$id': typeof AppSitesIdRouteWithChildren
   '/sites/': typeof AppSitesIndexRoute
+  '/workers/': typeof AppWorkersIndexRoute
   '/sites/$id/owner': typeof AppSitesIdOwnerRoute
   '/sites/$id/photos': typeof AppSitesIdPhotosRoute
 }
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRoute
   '/sites/$id': typeof AppSitesIdRouteWithChildren
   '/sites': typeof AppSitesIndexRoute
+  '/workers': typeof AppWorkersIndexRoute
   '/sites/$id/owner': typeof AppSitesIdOwnerRoute
   '/sites/$id/photos': typeof AppSitesIdPhotosRoute
 }
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRoute
   '/_app/sites/$id': typeof AppSitesIdRouteWithChildren
   '/_app/sites/': typeof AppSitesIndexRoute
+  '/_app/workers/': typeof AppWorkersIndexRoute
   '/_app/sites/$id/owner': typeof AppSitesIdOwnerRoute
   '/_app/sites/$id/photos': typeof AppSitesIdPhotosRoute
 }
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/sites/$id'
     | '/sites/'
+    | '/workers/'
     | '/sites/$id/owner'
     | '/sites/$id/photos'
   fileRoutesByTo: FileRoutesByTo
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/sites/$id'
     | '/sites'
+    | '/workers'
     | '/sites/$id/owner'
     | '/sites/$id/photos'
   id:
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/sites/$id'
     | '/_app/sites/'
+    | '/_app/workers/'
     | '/_app/sites/$id/owner'
     | '/_app/sites/$id/photos'
   fileRoutesById: FileRoutesById
@@ -326,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/workers/': {
+      id: '/_app/workers/'
+      path: '/workers'
+      fullPath: '/workers/'
+      preLoaderRoute: typeof AppWorkersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/sites/': {
       id: '/_app/sites/'
       path: '/sites'
@@ -383,6 +402,7 @@ interface AppRouteChildren {
   AppReportsRoute: typeof AppReportsRoute
   AppSitesIdRoute: typeof AppSitesIdRouteWithChildren
   AppSitesIndexRoute: typeof AppSitesIndexRoute
+  AppWorkersIndexRoute: typeof AppWorkersIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -397,6 +417,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsRoute: AppReportsRoute,
   AppSitesIdRoute: AppSitesIdRouteWithChildren,
   AppSitesIndexRoute: AppSitesIndexRoute,
+  AppWorkersIndexRoute: AppWorkersIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
