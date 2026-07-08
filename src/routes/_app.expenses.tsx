@@ -84,7 +84,29 @@ function Expenses() {
                 </Select>
               </div>
             </div>
-            <div><Label>Item*</Label><Input value={form.item} onChange={(e) => setForm({...form, item: e.target.value})} placeholder="e.g. Cement" /></div>
+            <div>
+              <Label>Item* — speak like "cement 20 bags 8000 rupees"</Label>
+              <div className="flex items-center gap-2">
+                <Input value={form.item} onChange={(e) => setForm({...form, item: e.target.value})} placeholder="e.g. Cement" />
+                <MicButton onText={(t) => {
+                  const amt = t.match(/(\d[\d,]*)\s*(?:rupees|rupee|rs|₹)/i);
+                  const qty = t.match(/(\d+)\s*(bags?|kg|kilo|kilos|load|loads|tons?|pieces?|nos?)/i);
+                  const clean = t
+                    .replace(/(\d[\d,]*)\s*(?:rupees|rupee|rs|₹)/ig, "")
+                    .replace(/(\d+)\s*(bags?|kg|kilo|kilos|load|loads|tons?|pieces?|nos?)/ig, "")
+                    .replace(/\b(add|expense|for)\b/ig, "")
+                    .replace(/\s+/g, " ").trim();
+                  setForm((f) => ({
+                    ...f,
+                    item: clean || f.item,
+                    quantity: qty ? qty[1] : f.quantity,
+                    unit: qty ? qty[2] : f.unit,
+                    amount: amt ? amt[1].replace(/,/g, "") : f.amount,
+                  }));
+                }} />
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <div><Label>Quantity</Label><Input type="number" value={form.quantity} onChange={(e) => setForm({...form, quantity: e.target.value})} /></div>
               <div><Label>Unit</Label><Input value={form.unit} onChange={(e) => setForm({...form, unit: e.target.value})} placeholder="bags / kg / load" /></div>
