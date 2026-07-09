@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
 import { AppShell } from "@/components/AppShell";
 import { HardHat, Users, ClipboardCheck, Wallet, Ruler, Receipt, FileText, Camera, BarChart3, Shield } from "lucide-react";
+import { SpeakButton, LangSelect } from "@/lib/voice";
 
 export const Route = createFileRoute("/_app/dashboard")({ component: Dashboard });
 
@@ -21,19 +22,24 @@ function Dashboard() {
   const { profile, isAdmin } = useAuth();
   return (
     <AppShell title={`Hello, ${profile?.name?.split(" ")[0] ?? ""}`} back={false}>
-      <p className="mb-4 text-sm text-muted-foreground">Choose what you want to manage today.</p>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">Choose what you want to manage today.</p>
+        <LangSelect />
+      </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {tiles.map((t) => (
-          <Link
-            key={t.to}
-            to={t.to}
-            className="group flex flex-col items-center justify-center rounded-2xl border bg-card p-6 shadow-sm transition hover:border-primary hover:shadow-md"
-          >
-            <div className={`grid h-14 w-14 place-items-center rounded-xl ${t.color}`}>
-              <t.icon className="h-7 w-7" />
-            </div>
-            <div className="mt-3 text-center text-sm font-semibold">{t.label}</div>
-          </Link>
+          <div key={t.to} className="relative">
+            <Link
+              to={t.to}
+              className="group flex flex-col items-center justify-center rounded-2xl border bg-card p-6 shadow-sm transition hover:border-primary hover:shadow-md"
+            >
+              <div className={`grid h-14 w-14 place-items-center rounded-xl ${t.color}`}>
+                <t.icon className="h-7 w-7" />
+              </div>
+              <div className="mt-3 text-center text-sm font-semibold">{t.label}</div>
+            </Link>
+            <div className="absolute right-2 top-2"><SpeakButton text={t.label} /></div>
+          </div>
         ))}
         {isAdmin && (
           <Link
