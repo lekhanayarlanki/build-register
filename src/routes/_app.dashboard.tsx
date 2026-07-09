@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
 import { AppShell } from "@/components/AppShell";
 import { HardHat, Users, ClipboardCheck, Wallet, Ruler, Receipt, FileText, Camera, BarChart3, Shield } from "lucide-react";
+import { SpeakButton, LangSelect } from "@/lib/voice";
 
 export const Route = createFileRoute("/_app/dashboard")({ component: Dashboard });
 
