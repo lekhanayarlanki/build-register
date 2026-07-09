@@ -171,6 +171,7 @@ export type Database = {
           date: string
           id: string
           notes: string | null
+          payment_method: string | null
           site_id: string
           user_id: string
         }
@@ -180,6 +181,7 @@ export type Database = {
           date?: string
           id?: string
           notes?: string | null
+          payment_method?: string | null
           site_id: string
           user_id: string
         }
@@ -189,6 +191,7 @@ export type Database = {
           date?: string
           id?: string
           notes?: string | null
+          payment_method?: string | null
           site_id?: string
           user_id?: string
         }
@@ -243,6 +246,7 @@ export type Database = {
           file_url: string
           id: string
           site_id: string
+          title: string | null
           user_id: string
         }
         Insert: {
@@ -252,6 +256,7 @@ export type Database = {
           file_url: string
           id?: string
           site_id: string
+          title?: string | null
           user_id: string
         }
         Update: {
@@ -261,6 +266,7 @@ export type Database = {
           file_url?: string
           id?: string
           site_id?: string
+          title?: string | null
           user_id?: string
         }
         Relationships: [
