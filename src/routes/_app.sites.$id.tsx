@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Users, Receipt, Ruler, Wallet, Camera, Pencil } from "lucide-react";
+import { Users, Receipt, Ruler, Wallet, Camera, Pencil, CalendarDays } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { SpeakButton } from "@/lib/voice";
@@ -32,24 +32,48 @@ function SiteDetail() {
   const { data: stats } = useQuery({
     queryKey: ["site-stats", id],
     queryFn: async () => {
-      const [workers, expenses, owner, measurements] = await Promise.all([
-        supabase.from("workers").select("id", { count: "exact", head: true }).eq("site_id", id),
+      const [workersRes, expenses, owner, measurements] = await Promise.all([
+        supabase.from("workers").select("id,daily_wage").eq("site_id", id),
         supabase.from("expenses").select("amount").eq("site_id", id),
         supabase.from("owner_payments").select("amount").eq("site_id", id),
         supabase.from("measurements").select("amount").eq("site_id", id),
       ]);
+      const workers = workersRes.data ?? [];
+      const workerIds = workers.map((w: any) => w.id);
+      let workersPayment = 0;
+      if (workerIds.length) {
+        const { data: att } = await supabase
+          .from("attendance")
+          .select("worker_id,status")
+          .in("worker_id", workerIds);
+        const wageMap = new Map(workers.map((w: any) => [w.id, Number(w.daily_wage || 0)]));
+        for (const e of att ?? []) {
+          const wage = wageMap.get(e.worker_id) ?? 0;
+          if (e.status === "P") workersPayment += wage;
+          else if (e.status === "H") workersPayment += wage / 2;
+        }
+      }
+      const expensesTotal = (expenses.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0);
+      const ownerTotal = (owner.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0);
+      const measurementsTotal = (measurements.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0);
       return {
-        workers: workers.count ?? 0,
-        expensesTotal: (expenses.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0),
-        ownerTotal: (owner.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0),
-        workDone: (measurements.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0),
+        workersPayment,
+        expensesTotal,
+        ownerTotal,
+        measurementsTotal,
       };
     },
   });
 
   if (!site) return <AppShell title="Site"><div>Loading…</div></AppShell>;
 
-  const balance = Number(site.contract_amount || 0) - (stats?.ownerTotal ?? 0);
+  const workersPayment = stats?.workersPayment ?? 0;
+  const measurementsTotal = stats?.measurementsTotal ?? 0;
+  const expensesTotal = stats?.expensesTotal ?? 0;
+  const ownerTotal = stats?.ownerTotal ?? 0;
+  const totalWorkDone = workersPayment + measurementsTotal;
+  const totalProject = totalWorkDone + expensesTotal;
+  const balance = totalProject - ownerTotal;
 
   const saveContract = async () => {
     const { error } = await supabase.from("sites").update({ contract_amount: Number(contract) || 0 }).eq("id", id);
@@ -60,17 +84,27 @@ function SiteDetail() {
     qc.invalidateQueries({ queryKey: ["site-stats", id] });
   };
 
+  const fmt = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+
   return (
     <AppShell title={site.name}>
       <Card className="p-4">
         <div className="text-sm text-muted-foreground">{site.location}</div>
         {site.owner_name && <div className="mt-1 text-sm">Owner: {site.owner_name} · {site.owner_phone}</div>}
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Contract" value={`₹${Number(site.contract_amount || 0).toLocaleString("en-IN")}`} onEdit={() => { setContract(String(site.contract_amount ?? "")); setEditing(true); }} />
-          <Stat label="Owner paid" value={`₹${(stats?.ownerTotal ?? 0).toLocaleString("en-IN")}`} />
-          <Stat label="Balance" value={`₹${balance.toLocaleString("en-IN")}`} accent />
-          <Stat label="Expenses" value={`₹${(stats?.expensesTotal ?? 0).toLocaleString("en-IN")}`} />
-        </div>
+      </Card>
+
+      <div className="mt-4 mb-2 flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">Progress Summary</h2>
+        <SpeakButton text="Progress Summary" />
+      </div>
+      <Card className="divide-y">
+        <Row label="Contract Amount" value={fmt(Number(site.contract_amount || 0))} onEdit={() => { setContract(String(site.contract_amount ?? "")); setEditing(true); }} />
+        <Row label="Workers Payment" value={fmt(workersPayment)} hint="Auto from attendance" />
+        <Row label="Measurements Amount" value={fmt(measurementsTotal)} hint="Auto from measurements" />
+        <Row label="Total Work Done" value={fmt(totalWorkDone)} hint="Workers + Measurements" strong />
+        <Row label="Expenses" value={fmt(expensesTotal)} hint="Auto from expenses" />
+        <Row label="Owner Paid" value={fmt(ownerTotal)} hint="Auto from owner payments" />
+        <Row label="Balance" value={fmt(balance)} hint="Work Done + Expenses − Owner Paid" accent />
       </Card>
 
       <div className="mt-6 mb-2 flex items-center gap-2">
@@ -79,6 +113,7 @@ function SiteDetail() {
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Tile to="/workers" search={{ site: id }} icon={Users} label="Workers" />
+        <Tile to="/attendance" search={{ site: id }} icon={CalendarDays} label="Attendance" />
         <Tile to="/expenses" search={{ site: id }} icon={Receipt} label="Expenses" />
         <Tile to="/measurements" search={{ site: id }} icon={Ruler} label="Measurements" />
         <Tile to="/sites/$id/owner" params={{ id }} icon={Wallet} label="Owner Payments" />
@@ -91,7 +126,7 @@ function SiteDetail() {
           <div>
             <Label>Contract Amount ₹</Label>
             <Input type="number" value={contract} onChange={(e) => setContract(e.target.value)} />
-            <p className="mt-2 text-xs text-muted-foreground">Balance updates automatically from owner payments.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Balance updates automatically from work done, expenses, and owner payments.</p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
@@ -103,16 +138,24 @@ function SiteDetail() {
   );
 }
 
-function Stat({ label, value, accent, onEdit }: { label: string; value: string; accent?: boolean; onEdit?: () => void }) {
+function Row({ label, value, hint, accent, strong, onEdit }: { label: string; value: string; hint?: string; accent?: boolean; strong?: boolean; onEdit?: () => void }) {
   return (
-    <div className={`relative rounded-lg border p-2 text-center ${accent ? "border-primary bg-primary/5" : "bg-muted/40"}`}>
-      <div className="text-[10px] uppercase text-muted-foreground">{label}</div>
-      <div className="text-sm font-semibold">{value}</div>
-      {onEdit && (
-        <button onClick={onEdit} aria-label={`Edit ${label}`} className="absolute right-1 top-1 rounded p-1 text-muted-foreground hover:bg-muted">
-          <Pencil className="h-3 w-3" />
-        </button>
-      )}
+    <div className={`flex items-center justify-between px-4 py-3 ${accent ? "bg-primary/5" : ""}`}>
+      <div>
+        <div className="flex items-center gap-1">
+          <div className={`text-sm ${strong || accent ? "font-semibold" : ""}`}>{label}</div>
+          <SpeakButton text={label} />
+        </div>
+        {hint && <div className="text-[10px] text-muted-foreground">{hint}</div>}
+      </div>
+      <div className="flex items-center gap-2">
+        <div className={`${accent ? "text-base font-bold text-primary" : strong ? "text-base font-bold" : "font-semibold"}`}>{value}</div>
+        {onEdit && (
+          <button onClick={onEdit} aria-label={`Edit ${label}`} className="rounded p-1 text-muted-foreground hover:bg-muted">
+            <Pencil className="h-3 w-3" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
