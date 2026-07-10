@@ -40,10 +40,16 @@ function OwnerPayments() {
   const total = rows.reduce((s: number, r: any) => s + Number(r.amount || 0), 0);
   const balance = Number(site?.contract_amount || 0) - total;
 
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["owner-pay", id] });
+    qc.invalidateQueries({ queryKey: ["site-stats", id] });
+  };
+
   const add = async () => {
-    if (!form.amount) return toast.error("Amount required");
+    if (!form.amount || Number(form.amount) <= 0) return toast.error("Enter a valid amount");
+    if (!user) return toast.error("Not signed in");
     const { error } = await supabase.from("owner_payments").insert({
-      user_id: user!.id,
+      user_id: user.id,
       site_id: id,
       amount: Number(form.amount),
       date: form.date,
@@ -53,11 +59,12 @@ function OwnerPayments() {
     if (error) return toast.error(error.message);
     toast.success("Payment recorded");
     setForm({ amount: "", date: new Date().toISOString().slice(0, 10), method: "Cash", notes: "" });
-    qc.invalidateQueries({ queryKey: ["owner-pay", id] });
+    refresh();
   };
 
   const saveEdit = async () => {
     if (!editing) return;
+    if (!editing.amount || Number(editing.amount) <= 0) return toast.error("Enter a valid amount");
     const { error } = await supabase
       .from("owner_payments")
       .update({
@@ -70,7 +77,7 @@ function OwnerPayments() {
     if (error) return toast.error(error.message);
     toast.success("Updated");
     setEditing(null);
-    qc.invalidateQueries({ queryKey: ["owner-pay", id] });
+    refresh();
   };
 
   const remove = async (rid: string) => {
@@ -78,7 +85,7 @@ function OwnerPayments() {
     const { error } = await supabase.from("owner_payments").delete().eq("id", rid);
     if (error) return toast.error(error.message);
     toast.success("Deleted");
-    qc.invalidateQueries({ queryKey: ["owner-pay", id] });
+    refresh();
   };
 
   const saveContract = async () => {
