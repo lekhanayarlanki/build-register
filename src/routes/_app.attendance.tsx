@@ -13,7 +13,10 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { SpeakButton, MicButton, LangSelect, parseAttendanceSpeech, speak } from "@/lib/voice";
 
-export const Route = createFileRoute("/_app/attendance")({ component: Attendance });
+export const Route = createFileRoute("/_app/attendance")({
+  component: Attendance,
+  validateSearch: (s: Record<string, unknown>) => ({ site: (s.site as string) || "" }),
+});
 
 function daysInMonth(y: number, m: number) {
   return new Date(y, m + 1, 0).getDate();
@@ -24,6 +27,7 @@ function ymd(y: number, m: number, d: number) {
 
 function Attendance() {
   const { user } = useAuth();
+  const { site } = Route.useSearch();
   const qc = useQueryClient();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
@@ -35,8 +39,12 @@ function Attendance() {
   const [calcWorker, setCalcWorker] = useState<any | null>(null);
 
   const { data: workers = [] } = useQuery({
-    queryKey: ["workers-att"],
-    queryFn: async () => (await supabase.from("workers").select("id,name,daily_wage").order("name")).data ?? [],
+    queryKey: ["workers-att", site],
+    queryFn: async () => {
+      let q = supabase.from("workers").select("id,name,daily_wage").order("name");
+      if (site) q = q.eq("site_id", site);
+      return (await q).data ?? [];
+    },
   });
 
   const firstDay = ymd(year, month, 1);
