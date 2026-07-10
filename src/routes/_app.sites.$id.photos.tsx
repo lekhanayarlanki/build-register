@@ -76,8 +76,10 @@ function Photos() {
 
   const remove = async (p: any) => {
     if (!confirm("Delete progress?")) return;
-    await supabase.storage.from("progress-photos").remove([p.file_url]);
-    await supabase.from("progress_photos").delete().eq("id", p.id);
+    if (p.file_url) await supabase.storage.from("progress-photos").remove([p.file_url]);
+    const { error } = await supabase.from("progress_photos").delete().eq("id", p.id);
+    if (error) return toast.error(error.message);
+    toast.success("Deleted");
     qc.invalidateQueries({ queryKey: ["photos", id] });
   };
 
