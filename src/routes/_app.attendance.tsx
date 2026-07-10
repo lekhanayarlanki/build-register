@@ -13,7 +13,10 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { SpeakButton, MicButton, LangSelect, parseAttendanceSpeech, speak } from "@/lib/voice";
 
-export const Route = createFileRoute("/_app/attendance")({ component: Attendance });
+export const Route = createFileRoute("/_app/attendance")({
+  component: Attendance,
+  validateSearch: (s: Record<string, unknown>) => ({ site: (s.site as string) || "" }),
+});
 
 function daysInMonth(y: number, m: number) {
   return new Date(y, m + 1, 0).getDate();
