@@ -24,7 +24,7 @@ import { Route as AppAttendanceRouteImport } from './routes/_app.attendance'
 import { Route as AppAdminRouteImport } from './routes/_app.admin'
 import { Route as AppWorkersIndexRouteImport } from './routes/_app.workers.index'
 import { Route as AppSitesIndexRouteImport } from './routes/_app.sites.index'
-import { Route as AppSitesIdRouteImport } from './routes/_app.sites.$id'
+import { Route as AppSitesIdIndexRouteImport } from './routes/_app.sites.$id.index'
 import { Route as AppSitesIdPhotosRouteImport } from './routes/_app.sites.$id.photos'
 import { Route as AppSitesIdOwnerRouteImport } from './routes/_app.sites.$id.owner'
 
@@ -102,20 +102,20 @@ const AppSitesIndexRoute = AppSitesIndexRouteImport.update({
   path: '/sites/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSitesIdRoute = AppSitesIdRouteImport.update({
-  id: '/sites/$id',
-  path: '/sites/$id',
+const AppSitesIdIndexRoute = AppSitesIdIndexRouteImport.update({
+  id: '/sites/$id/',
+  path: '/sites/$id/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSitesIdPhotosRoute = AppSitesIdPhotosRouteImport.update({
-  id: '/photos',
-  path: '/photos',
-  getParentRoute: () => AppSitesIdRoute,
+  id: '/sites/$id/photos',
+  path: '/sites/$id/photos',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppSitesIdOwnerRoute = AppSitesIdOwnerRouteImport.update({
-  id: '/owner',
-  path: '/owner',
-  getParentRoute: () => AppSitesIdRoute,
+  id: '/sites/$id/owner',
+  path: '/sites/$id/owner',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -131,11 +131,11 @@ export interface FileRoutesByFullPath {
   '/progress': typeof AppProgressRoute
   '/quotations': typeof AppQuotationsRoute
   '/reports': typeof AppReportsRoute
-  '/sites/$id': typeof AppSitesIdRouteWithChildren
   '/sites/': typeof AppSitesIndexRoute
   '/workers/': typeof AppWorkersIndexRoute
   '/sites/$id/owner': typeof AppSitesIdOwnerRoute
   '/sites/$id/photos': typeof AppSitesIdPhotosRoute
+  '/sites/$id/': typeof AppSitesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -150,11 +150,11 @@ export interface FileRoutesByTo {
   '/progress': typeof AppProgressRoute
   '/quotations': typeof AppQuotationsRoute
   '/reports': typeof AppReportsRoute
-  '/sites/$id': typeof AppSitesIdRouteWithChildren
   '/sites': typeof AppSitesIndexRoute
   '/workers': typeof AppWorkersIndexRoute
   '/sites/$id/owner': typeof AppSitesIdOwnerRoute
   '/sites/$id/photos': typeof AppSitesIdPhotosRoute
+  '/sites/$id': typeof AppSitesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -171,11 +171,11 @@ export interface FileRoutesById {
   '/_app/progress': typeof AppProgressRoute
   '/_app/quotations': typeof AppQuotationsRoute
   '/_app/reports': typeof AppReportsRoute
-  '/_app/sites/$id': typeof AppSitesIdRouteWithChildren
   '/_app/sites/': typeof AppSitesIndexRoute
   '/_app/workers/': typeof AppWorkersIndexRoute
   '/_app/sites/$id/owner': typeof AppSitesIdOwnerRoute
   '/_app/sites/$id/photos': typeof AppSitesIdPhotosRoute
+  '/_app/sites/$id/': typeof AppSitesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -192,11 +192,11 @@ export interface FileRouteTypes {
     | '/progress'
     | '/quotations'
     | '/reports'
-    | '/sites/$id'
     | '/sites/'
     | '/workers/'
     | '/sites/$id/owner'
     | '/sites/$id/photos'
+    | '/sites/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -211,11 +211,11 @@ export interface FileRouteTypes {
     | '/progress'
     | '/quotations'
     | '/reports'
-    | '/sites/$id'
     | '/sites'
     | '/workers'
     | '/sites/$id/owner'
     | '/sites/$id/photos'
+    | '/sites/$id'
   id:
     | '__root__'
     | '/'
@@ -231,11 +231,11 @@ export interface FileRouteTypes {
     | '/_app/progress'
     | '/_app/quotations'
     | '/_app/reports'
-    | '/_app/sites/$id'
     | '/_app/sites/'
     | '/_app/workers/'
     | '/_app/sites/$id/owner'
     | '/_app/sites/$id/photos'
+    | '/_app/sites/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -352,43 +352,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSitesIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/sites/$id': {
-      id: '/_app/sites/$id'
+    '/_app/sites/$id/': {
+      id: '/_app/sites/$id/'
       path: '/sites/$id'
-      fullPath: '/sites/$id'
-      preLoaderRoute: typeof AppSitesIdRouteImport
+      fullPath: '/sites/$id/'
+      preLoaderRoute: typeof AppSitesIdIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/sites/$id/photos': {
       id: '/_app/sites/$id/photos'
-      path: '/photos'
+      path: '/sites/$id/photos'
       fullPath: '/sites/$id/photos'
       preLoaderRoute: typeof AppSitesIdPhotosRouteImport
-      parentRoute: typeof AppSitesIdRoute
+      parentRoute: typeof AppRoute
     }
     '/_app/sites/$id/owner': {
       id: '/_app/sites/$id/owner'
-      path: '/owner'
+      path: '/sites/$id/owner'
       fullPath: '/sites/$id/owner'
       preLoaderRoute: typeof AppSitesIdOwnerRouteImport
-      parentRoute: typeof AppSitesIdRoute
+      parentRoute: typeof AppRoute
     }
   }
 }
-
-interface AppSitesIdRouteChildren {
-  AppSitesIdOwnerRoute: typeof AppSitesIdOwnerRoute
-  AppSitesIdPhotosRoute: typeof AppSitesIdPhotosRoute
-}
-
-const AppSitesIdRouteChildren: AppSitesIdRouteChildren = {
-  AppSitesIdOwnerRoute: AppSitesIdOwnerRoute,
-  AppSitesIdPhotosRoute: AppSitesIdPhotosRoute,
-}
-
-const AppSitesIdRouteWithChildren = AppSitesIdRoute._addFileChildren(
-  AppSitesIdRouteChildren,
-)
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
@@ -400,9 +386,11 @@ interface AppRouteChildren {
   AppProgressRoute: typeof AppProgressRoute
   AppQuotationsRoute: typeof AppQuotationsRoute
   AppReportsRoute: typeof AppReportsRoute
-  AppSitesIdRoute: typeof AppSitesIdRouteWithChildren
   AppSitesIndexRoute: typeof AppSitesIndexRoute
   AppWorkersIndexRoute: typeof AppWorkersIndexRoute
+  AppSitesIdOwnerRoute: typeof AppSitesIdOwnerRoute
+  AppSitesIdPhotosRoute: typeof AppSitesIdPhotosRoute
+  AppSitesIdIndexRoute: typeof AppSitesIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -415,9 +403,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppProgressRoute: AppProgressRoute,
   AppQuotationsRoute: AppQuotationsRoute,
   AppReportsRoute: AppReportsRoute,
-  AppSitesIdRoute: AppSitesIdRouteWithChildren,
   AppSitesIndexRoute: AppSitesIndexRoute,
   AppWorkersIndexRoute: AppWorkersIndexRoute,
+  AppSitesIdOwnerRoute: AppSitesIdOwnerRoute,
+  AppSitesIdPhotosRoute: AppSitesIdPhotosRoute,
+  AppSitesIdIndexRoute: AppSitesIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
