@@ -159,7 +159,7 @@ function SiteDetail() {
   );
 }
 
-function Row({ label, value, hint, accent, strong, onEdit }: { label: string; value: string; hint?: string; accent?: boolean; strong?: boolean; onEdit?: () => void }) {
+function Row({ label, value, hint, accent, strong, onEdit, onRemove }: { label: string; value: string; hint?: string; accent?: boolean; strong?: boolean; onEdit?: () => void; onRemove?: () => void }) {
   return (
     <div className={`flex items-center justify-between px-4 py-3 ${accent ? "bg-primary/5" : ""}`}>
       <div>
@@ -174,6 +174,11 @@ function Row({ label, value, hint, accent, strong, onEdit }: { label: string; va
         {onEdit && (
           <button onClick={onEdit} aria-label={`Edit ${label}`} className="rounded p-1 text-muted-foreground hover:bg-muted">
             <Pencil className="h-3 w-3" />
+          </button>
+        )}
+        {onRemove && (
+          <button onClick={onRemove} aria-label={`Remove ${label}`} className="rounded p-1 text-muted-foreground hover:bg-muted">
+            <X className="h-3 w-3" />
           </button>
         )}
       </div>
