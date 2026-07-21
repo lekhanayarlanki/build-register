@@ -12,7 +12,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { SpeakButton } from "@/lib/voice";
 
-export const Route = createFileRoute("/_app/sites/$id")({ component: SiteDetail });
+export const Route = createFileRoute("/_app/sites/$id/")({ component: SiteDetail });
 
 function SiteDetail() {
   const { id } = Route.useParams();
