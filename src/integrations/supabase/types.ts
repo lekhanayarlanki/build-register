@@ -341,6 +341,7 @@ export type Database = {
           name: string
           owner_name: string | null
           owner_phone: string | null
+          show_workers_payment: boolean
           start_date: string | null
           updated_at: string
           user_id: string
@@ -353,6 +354,7 @@ export type Database = {
           name: string
           owner_name?: string | null
           owner_phone?: string | null
+          show_workers_payment?: boolean
           start_date?: string | null
           updated_at?: string
           user_id: string
@@ -365,6 +367,7 @@ export type Database = {
           name?: string
           owner_name?: string | null
           owner_phone?: string | null
+          show_workers_payment?: boolean
           start_date?: string | null
           updated_at?: string
           user_id?: string

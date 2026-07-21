@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Users, Receipt, Ruler, Wallet, Camera, Pencil, CalendarDays } from "lucide-react";
+import { Users, Receipt, Ruler, Wallet, Camera, Pencil, CalendarDays, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { SpeakButton } from "@/lib/voice";
 
-export const Route = createFileRoute("/_app/sites/$id")({ component: SiteDetail });
+export const Route = createFileRoute("/_app/sites/$id/")({ component: SiteDetail });
 
 function SiteDetail() {
   const { id } = Route.useParams();
@@ -71,7 +71,8 @@ function SiteDetail() {
   const measurementsTotal = stats?.measurementsTotal ?? 0;
   const expensesTotal = stats?.expensesTotal ?? 0;
   const ownerTotal = stats?.ownerTotal ?? 0;
-  const totalWorkDone = workersPayment + measurementsTotal;
+  const showWorkers = !!site.show_workers_payment;
+  const totalWorkDone = (showWorkers ? workersPayment : 0) + measurementsTotal;
   const totalProject = totalWorkDone + expensesTotal;
   const balance = totalProject - ownerTotal;
 
@@ -82,6 +83,13 @@ function SiteDetail() {
     setEditing(false);
     qc.invalidateQueries({ queryKey: ["site", id] });
     qc.invalidateQueries({ queryKey: ["site-stats", id] });
+  };
+
+  const toggleWorkers = async (next: boolean) => {
+    const { error } = await supabase.from("sites").update({ show_workers_payment: next }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(next ? "Worker's Payment added" : "Worker's Payment removed");
+    qc.invalidateQueries({ queryKey: ["site", id] });
   };
 
   const fmt = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -99,13 +107,26 @@ function SiteDetail() {
       </div>
       <Card className="divide-y">
         <Row label="Contract Amount" value={fmt(Number(site.contract_amount || 0))} onEdit={() => { setContract(String(site.contract_amount ?? "")); setEditing(true); }} />
-        <Row label="Workers Payment" value={fmt(workersPayment)} hint="Auto from attendance" />
+        {showWorkers && (
+          <Row
+            label="Worker's Payment"
+            value={fmt(workersPayment)}
+            hint="Auto from attendance"
+            onRemove={() => toggleWorkers(false)}
+          />
+        )}
         <Row label="Measurements Amount" value={fmt(measurementsTotal)} hint="Auto from measurements" />
-        <Row label="Total Work Done" value={fmt(totalWorkDone)} hint="Workers + Measurements" strong />
+        <Row label="Total Work Done" value={fmt(totalWorkDone)} hint={showWorkers ? "Workers + Measurements" : "From Measurements"} strong />
         <Row label="Expenses" value={fmt(expensesTotal)} hint="Auto from expenses" />
         <Row label="Owner Paid" value={fmt(ownerTotal)} hint="Auto from owner payments" />
         <Row label="Balance" value={fmt(balance)} hint="Work Done + Expenses − Owner Paid" accent />
       </Card>
+
+      {!showWorkers && (
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => toggleWorkers(true)}>
+          <Plus className="mr-1 h-4 w-4" /> Add Worker's Payment
+        </Button>
+      )}
 
       <div className="mt-6 mb-2 flex items-center gap-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Manage this site</h2>
@@ -138,7 +159,7 @@ function SiteDetail() {
   );
 }
 
-function Row({ label, value, hint, accent, strong, onEdit }: { label: string; value: string; hint?: string; accent?: boolean; strong?: boolean; onEdit?: () => void }) {
+function Row({ label, value, hint, accent, strong, onEdit, onRemove }: { label: string; value: string; hint?: string; accent?: boolean; strong?: boolean; onEdit?: () => void; onRemove?: () => void }) {
   return (
     <div className={`flex items-center justify-between px-4 py-3 ${accent ? "bg-primary/5" : ""}`}>
       <div>
@@ -153,6 +174,11 @@ function Row({ label, value, hint, accent, strong, onEdit }: { label: string; va
         {onEdit && (
           <button onClick={onEdit} aria-label={`Edit ${label}`} className="rounded p-1 text-muted-foreground hover:bg-muted">
             <Pencil className="h-3 w-3" />
+          </button>
+        )}
+        {onRemove && (
+          <button onClick={onRemove} aria-label={`Remove ${label}`} className="rounded p-1 text-muted-foreground hover:bg-muted">
+            <X className="h-3 w-3" />
           </button>
         )}
       </div>

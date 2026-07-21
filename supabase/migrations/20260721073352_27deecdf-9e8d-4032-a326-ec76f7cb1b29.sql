@@ -1,0 +1,1 @@
+ALTER TABLE public.sites ADD COLUMN IF NOT EXISTS show_workers_payment boolean NOT NULL DEFAULT false;
