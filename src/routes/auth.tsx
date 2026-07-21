@@ -64,10 +64,11 @@ function AuthPage() {
           // Verify admin role
           const { data: userData } = await supabase.auth.getUser();
           const uid = userData.user?.id;
-          const { data: roles } = await supabase
+          const { data: roles, error: roleError } = await supabase
             .from("user_roles")
             .select("role")
             .eq("user_id", uid!);
+          if (roleError) throw roleError;
           const admin = !!roles?.some((r) => r.role === "admin");
           if (!admin) {
             await supabase.auth.signOut();

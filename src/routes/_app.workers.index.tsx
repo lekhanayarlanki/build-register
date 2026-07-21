@@ -32,7 +32,11 @@ function Workers() {
 
   const { data: sites = [] } = useQuery({
     queryKey: ["sites-mini"],
-    queryFn: async () => (await supabase.from("sites").select("id,name")).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("sites").select("id,name");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   const { data: workers = [], isLoading } = useQuery({

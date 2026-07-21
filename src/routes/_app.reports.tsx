@@ -15,19 +15,35 @@ function Reports() {
 
   const { data: sites = [] } = useQuery({
     queryKey: ["sites-mini"],
-    queryFn: async () => (await supabase.from("sites").select("*")).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("sites").select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
   const { data: expenses = [] } = useQuery({
     queryKey: ["exp-all"],
-    queryFn: async () => (await supabase.from("expenses").select("*")).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("expenses").select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
   const { data: measurements = [] } = useQuery({
     queryKey: ["meas-all"],
-    queryFn: async () => (await supabase.from("measurements").select("*")).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("measurements").select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
   const { data: ownerPay = [] } = useQuery({
     queryKey: ["own-all"],
-    queryFn: async () => (await supabase.from("owner_payments").select("*")).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("owner_payments").select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   const filt = (arr: any[]) => (siteId === "all" ? arr : arr.filter((r) => r.site_id === siteId));

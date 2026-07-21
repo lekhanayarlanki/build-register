@@ -41,7 +41,11 @@ function Measurements() {
     date: new Date().toISOString().slice(0,10), site_id: site || "",
   });
 
-  const { data: sites = [] } = useQuery({ queryKey: ["sites-mini"], queryFn: async () => (await supabase.from("sites").select("id,name")).data ?? [] });
+  const { data: sites = [] } = useQuery({ queryKey: ["sites-mini"], queryFn: async () => {
+    const { data, error } = await supabase.from("sites").select("id,name");
+    if (error) throw error;
+    return data ?? [];
+  } });
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["measurements", site],
@@ -85,7 +89,12 @@ function Measurements() {
     setForm({ work_name: "", location: "", length: "", width: "", height: "", quantity: "", unit: "SFT", rate: "", notes: "", date: new Date().toISOString().slice(0,10), site_id: site || "" });
     qc.invalidateQueries({ queryKey: ["measurements"] });
   };
-  const remove = async (id: string) => { if (!confirm("Delete?")) return; await supabase.from("measurements").delete().eq("id", id); qc.invalidateQueries({ queryKey: ["measurements"] }); };
+  const remove = async (id: string) => {
+    if (!confirm("Delete?")) return;
+    const { error } = await supabase.from("measurements").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["measurements"] });
+  };
 
   return (
     <AppShell title="Measurements" action={

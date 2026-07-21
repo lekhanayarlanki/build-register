@@ -23,19 +23,31 @@ function Payments() {
 
   const { data: workers = [] } = useQuery({
     queryKey: ["workers-pay"],
-    queryFn: async () => (await supabase.from("workers").select("id,name,daily_wage,work_type")).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("workers").select("id,name,daily_wage,work_type");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   const { data: att = [] } = useQuery({
     queryKey: ["pay-att", workerId, from, to],
     enabled: !!workerId,
-    queryFn: async () => (await supabase.from("attendance").select("*").eq("worker_id", workerId).gte("date", from).lte("date", to)).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("attendance").select("*").eq("worker_id", workerId).gte("date", from).lte("date", to);
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   const { data: history = [], refetch: refetchHistory } = useQuery({
     queryKey: ["pay-history", workerId],
     enabled: !!workerId,
-    queryFn: async () => (await supabase.from("worker_payments").select("*").eq("worker_id", workerId).order("created_at", { ascending: false })).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("worker_payments").select("*").eq("worker_id", workerId).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   const worker = workers.find((w: any) => w.id === workerId);

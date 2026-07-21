@@ -30,7 +30,11 @@ function Quotations() {
 
   const { data: rows = [] } = useQuery({
     queryKey: ["quotations"],
-    queryFn: async () => (await supabase.from("quotations").select("*").order("created_at", { ascending: false })).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("quotations").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   const total = items.reduce((s, i) => s + (Number(i.qty) || 0) * (Number(i.rate) || 0), 0);
@@ -50,7 +54,12 @@ function Quotations() {
     setItems([{ desc: "", qty: 0, rate: 0 }]);
     qc.invalidateQueries({ queryKey: ["quotations"] });
   };
-  const remove = async (id: string) => { if (!confirm("Delete?")) return; await supabase.from("quotations").delete().eq("id", id); qc.invalidateQueries({ queryKey: ["quotations"] }); };
+  const remove = async (id: string) => {
+    if (!confirm("Delete?")) return;
+    const { error } = await supabase.from("quotations").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["quotations"] });
+  };
 
   return (
     <AppShell title="Quotations" action={
